@@ -35,11 +35,11 @@ jobs:
             "webDir": "www",
             "backgroundColor": "#0b0f19",
             "server": {
-              "url": "https://gameoid.github.io/URBAPULSE/mobile-index.html",
+              "url": "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html",
               "cleartext": true,
               "allowNavigation": [
-                "gameoid.github.io",
-                "kartikmanchan21.github.io"
+                "kartikmanchan21.github.io",
+                "gameoid.github.io"
               ]
             }
           }
@@ -70,9 +70,9 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
 
-          # Enable cleartext, orientation, PiP, GPS, notifications & auto-verified App Links
-          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<activity/<activity android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
+          # Enable hardware acceleration, cleartext, singleTask, PiP, GPS & notifications
+          sed -i 's/<application/<application android:hardwareAccelerated="true" android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity/<activity android:launchMode="singleTask" android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
           sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
 
@@ -81,6 +81,12 @@ jobs:
           xml = open(path).read()
           intent_filters = """
                       <intent-filter android:autoVerify="true">
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="https" android:host="kartikmanchan21.github.io" android:pathPrefix="/URBAPULSE" />
+                      </intent-filter>
+                      <intent-filter>
                           <action android:name="android.intent.action.VIEW" />
                           <category android:name="android.intent.category.DEFAULT" />
                           <category android:name="android.intent.category.BROWSABLE" />
@@ -107,28 +113,31 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.util.Rational;
+          import android.view.View;
           import android.webkit.WebView;
           import android.widget.Toast;
           import androidx.activity.OnBackPressedCallback;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
-              private static final String HOME_URL = "https://gameoid.github.io/URBAPULSE/mobile-index.html";
+              private static final String HOME_URL = "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html";
               private long lastBackPressTime = 0L;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                  }
                   getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                       @Override
                       public void handleOnBackPressed() {
                           if (getBridge() == null || getBridge().getWebView() == null) {
-                              finish();
                               return;
                           }
                           final WebView webView = getBridge().getWebView();
                           webView.evaluateJavascript(
-                              "(function(){ return (typeof window.__urbaHandleBack === 'function' && window.__urbaHandleBack()) ? 'HANDLED' : 'PASS'; })()",
+                              "(function(){ try { return (typeof window.__urbaHandleBack === 'function' && window.__urbaHandleBack()) ? 'HANDLED' : 'PASS'; } catch(e) { return 'PASS'; } })()",
                               value -> runOnUiThread(() -> {
                                   if (value != null && value.contains("HANDLED")) return;
 
@@ -138,10 +147,12 @@ jobs:
                                           || cleanUrl.endsWith("/index.html")
                                           || cleanUrl.endsWith("/URBAPULSE/");
 
-                                  if (!isHome && webView.canGoBack()) {
-                                      webView.goBack();
-                                  } else if (!isHome) {
-                                      webView.loadUrl(HOME_URL);
+                                  if (!isHome) {
+                                      if (webView.canGoBack()) {
+                                          webView.goBack();
+                                      } else {
+                                          webView.loadUrl(HOME_URL);
+                                      }
                                   } else {
                                       long now = System.currentTimeMillis();
                                       if (now - lastBackPressTime < 2000L) {
@@ -169,11 +180,11 @@ jobs:
                   if (intent == null || intent.getData() == null) return;
                   Uri data = intent.getData();
                   String targetUrl = null;
-                  if ("https".equals(data.getScheme()) && ("gameoid.github.io".equals(data.getHost()) || "kartikmanchan21.github.io".equals(data.getHost()))) {
+                  if ("https".equals(data.getScheme()) && ("kartikmanchan21.github.io".equals(data.getHost()) || "gameoid.github.io".equals(data.getHost()))) {
                       targetUrl = data.toString();
                   } else if ("urbapulse".equals(data.getScheme())) {
                       String query = data.getEncodedQuery();
-                      targetUrl = "https://gameoid.github.io/URBAPULSE/mobile-maps.html" + (query != null ? "?" + query : "");
+                      targetUrl = "https://kartikmanchan21.github.io/URBAPULSE/mobile-maps.html" + (query != null ? "?" + query : "");
                   }
                   if (targetUrl != null && getBridge() != null && getBridge().getWebView() != null) {
                       final String urlToLoad = targetUrl;
@@ -202,9 +213,12 @@ jobs:
               public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
                   super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
                   if (getBridge() != null && getBridge().getWebView() != null) {
+                      WebView webView = getBridge().getWebView();
+                      webView.onResume();
+                      webView.resumeTimers();
                       final String js = "document.body.classList.toggle('in-pip', " + isInPictureInPictureMode + ");"
                           + "if (typeof window.__urbaOnPipChange === 'function') window.__urbaOnPipChange(" + isInPictureInPictureMode + ");";
-                      getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
+                      webView.post(() -> webView.evaluateJavascript(js, null));
                   }
               }
           }
@@ -217,15 +231,16 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > android/app/urbapulse.jks
+          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/urbapulse.jks
+          PASS=$(printf '%s' "$KEYSTORE_PASS" | tr -d '\r\n')
           cd android
           sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }/g' build.gradle
           chmod +x gradlew
           ./gradlew assembleRelease \
             -Pandroid.injected.signing.store.file="$PWD/app/urbapulse.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.store.password="$PASS" \
             -Pandroid.injected.signing.key.alias="urbapulse" \
-            -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
+            -Pandroid.injected.signing.key.password="$PASS"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
