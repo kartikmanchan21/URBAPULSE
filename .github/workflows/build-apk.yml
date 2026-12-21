@@ -70,15 +70,40 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
 
-          # Enable hardware acceleration, cleartext, singleTask, PiP, GPS & notifications
-          sed -i 's/<application/<application android:hardwareAccelerated="true" android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<activity/<activity android:launchMode="singleTask" android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
-          sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
-
+          # Safely patch AndroidManifest.xml without duplicating attributes
           python3 - << 'PYEOF'
+          import re
           path = "android/app/src/main/AndroidManifest.xml"
           xml = open(path).read()
+
+          def ensure_attr(tag_name, attr, value):
+              global xml
+              m = re.search(rf'<{tag_name}\b([^>]*)>', xml, re.S)
+              if not m:
+                  return
+              attrs = m.group(1)
+              if f'{attr}=' in attrs:
+                  new_attrs = re.sub(rf'{attr}="[^"]*"', f'{attr}="{value}"', attrs)
+              else:
+                  new_attrs = f' {attr}="{value}"' + attrs
+              xml = xml[:m.start(1)] + new_attrs + xml[m.end(1):]
+
+          ensure_attr("application", "android:hardwareAccelerated", "true")
+          ensure_attr("application", "android:usesCleartextTraffic", "true")
+          ensure_attr("activity", "android:launchMode", "singleTask")
+          ensure_attr("activity", "android:screenOrientation", "fullSensor")
+          ensure_attr("activity", "android:supportsPictureInPicture", "true")
+          ensure_attr("activity", "android:resizeableActivity", "true")
+
+          perms = [
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+          ]
+          missing_perms = "\n".join(p for p in perms if p.strip() not in xml)
+          if missing_perms:
+              xml = xml.replace("<application", missing_perms + "\n    <application", 1)
+
           intent_filters = """
                       <intent-filter android:autoVerify="true">
                           <action android:name="android.intent.action.VIEW" />
