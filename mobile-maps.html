@@ -47,57 +47,6 @@
       touch-action: manipulation;
     }
 
-    /* Splash / Loading Screen */
-    #mapLoading {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #0b0f19;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      transition: opacity 0.3s ease;
-    }
-    #mapLoading.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .splash-logo {
-      width: 78px; height: 78px;
-      border-radius: 20px;
-      object-fit: contain;
-    }
-    .splash-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: #f8fafc;
-    }
-    .splash-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: -10px;
-    }
-    .splash-bar {
-      width: 140px; height: 4px;
-      border-radius: 99px;
-      background: rgba(148, 163, 184, 0.2);
-      overflow: hidden;
-    }
-    .splash-bar-fill {
-      width: 45%; height: 100%;
-      border-radius: 99px;
-      background: #38bdf8;
-      animation: splashSlide 0.9s ease-in-out infinite alternate;
-    }
-    @keyframes splashSlide {
-      from { transform: translateX(-10%); }
-      to { transform: translateX(135%); }
-    }
-
-    /* Map */
     #mapWrap {
       position: fixed;
       inset: 0;
@@ -355,29 +304,14 @@
       flex-direction: column;
     }
     .explore-sheet.hidden { display: none; }
-    .explore-sheet.collapsed {
-      transform: translateY(calc(100% - 118px));
-    }
-    .explore-sheet.dragging {
-      transition: none !important;
-    }
-    .explore-drag-area {
-      padding: 10px 0 10px;
-      cursor: grab;
-      touch-action: none;
-    }
+    .explore-sheet.collapsed { transform: translateY(calc(100% - 118px)); }
+    .explore-sheet.dragging { transition: none !important; }
+    .explore-drag-area { padding: 10px 0 10px; cursor: grab; touch-action: none; }
     .sheet-handle {
-      width: 40px; height: 4px;
-      border-radius: 99px;
-      background: rgba(148, 163, 184, 0.45);
-      margin: 0 auto 10px;
+      width: 40px; height: 4px; border-radius: 99px;
+      background: rgba(148, 163, 184, 0.45); margin: 0 auto 10px;
     }
-    .explore-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .explore-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .loc-title { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
     .loc-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .aqi-badge {
@@ -389,11 +323,7 @@
     .aqi-val { font-size: 11px; font-weight: 700; margin-top: 1px; color: #4ade80; }
     .aqi-val.warn { color: #fbbf24; }
     .aqi-val.danger { color: #f87171; }
-
-    .explore-body {
-      overflow-y: auto;
-      padding-bottom: 6px;
-    }
+    .explore-body { overflow-y: auto; padding-bottom: 6px; }
     .explore-card {
       margin-top: 4px; padding: 10px 12px; border-radius: 14px;
       background: var(--surface-2); border: 1px solid rgba(56, 189, 248, 0.25);
@@ -407,26 +337,13 @@
       font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer;
     }
     .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
     }
     .q-tile {
-      padding: 10px 6px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
+      padding: 10px 6px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text); font-size: 12px;
+      font-weight: 700; text-align: center; text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
     }
     .q-tile:active { border-color: var(--accent); }
     .q-tile span { font-size: 17px; }
@@ -541,7 +458,7 @@
     /* Compact PiP Layout */
     @media (max-width: 340px), (max-height: 340px) {
       .top-wrap, .top-right-fabs, .right-fabs, .explore-sheet, .bottom-nav,
-      .bottom-sheet, .leaflet-control-attribution, #mapLoading,
+      .bottom-sheet, .leaflet-control-attribution,
       #navHeadingBtn, #navExitBtn { display: none !important; }
       .nav-banner.open { top: 6px !important; left: 6px !important; right: 6px !important; padding: 5px 8px !important; border-radius: 10px !important; gap: 6px !important; }
       .nav-arrow { width: 24px !important; height: 24px !important; font-size: 13px !important; }
@@ -554,7 +471,7 @@
     }
     body.in-pip .top-wrap, body.in-pip .top-right-fabs, body.in-pip .right-fabs,
     body.in-pip .explore-sheet, body.in-pip .bottom-nav, body.in-pip .bottom-sheet,
-    body.in-pip .leaflet-control-attribution, body.in-pip #mapLoading,
+    body.in-pip .leaflet-control-attribution,
     body.in-pip #navHeadingBtn, body.in-pip #navExitBtn { display: none !important; }
     body.in-pip .nav-banner.open { top: 6px !important; left: 6px !important; right: 6px !important; padding: 5px 8px !important; border-radius: 10px !important; gap: 6px !important; }
     body.in-pip .nav-arrow { width: 24px !important; height: 24px !important; font-size: 13px !important; }
@@ -567,17 +484,9 @@
   </style>
 </head>
 <body>
-  <!-- Loading / Splash Screen -->
-  <div id="mapLoading">
-    <img class="splash-logo" src="media/photos/logo.png" alt="URBAPULSE" onerror="this.style.display='none'" />
-    <div class="splash-title">URBAPULSE</div>
-    <div class="splash-sub">Loading Better Maps...</div>
-    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-  </div>
-
   <div id="mapWrap"><div id="map"></div></div>
 
-  <!-- Top Search Pill + Quick Chips (No Voice Button) -->
+  <!-- Top Search Pill + Quick Chips -->
   <div class="top-wrap" id="topWrap">
     <div class="search-pill">
       <button class="pill-btn" onclick="window.location.href='mobile-index.html'" title="Home">
@@ -642,7 +551,7 @@
       <div class="sheet-handle"></div>
       <div class="explore-top">
         <div style="min-width:0;flex:1;">
-          <div class="loc-title" id="exploreLocality">Detecting location...</div>
+          <div class="loc-title" id="exploreLocality">Sector 17, Faridabad</div>
           <div class="loc-sub" id="exploreSub">Drag up for quick actions</div>
         </div>
         <div class="aqi-badge">
@@ -841,7 +750,7 @@
       saveList(LS_SAVED, saved.slice(0, 20));
     }
 
-    // Reliable & Fast Google Maps Tiles
+    // Fast & Reliable Google Maps Tiles
     const map = L.map("map", {
       zoomControl: false,
       preferCanvas: true,
@@ -861,18 +770,7 @@
     const satLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", tileOpts);
     darkLayer.addTo(map);
 
-    // Hide Splash Screen cleanly once tiles load (or max 1.6s)
-    function hideSplash() {
-      const el = document.getElementById("mapLoading");
-      if (!el || el.classList.contains("hide")) return;
-      el.classList.add("hide");
-      setTimeout(() => el.remove(), 350);
-    }
-    darkLayer.once("load", hideSplash);
-    setTimeout(hideSplash, 1600);
     setTimeout(() => map.invalidateSize(), 200);
-    setTimeout(() => map.invalidateSize(), 550);
-
     window.addEventListener("resize", () => setTimeout(() => map.invalidateSize(), 120));
     window.__urbaOnPipChange = function(inPip) {
       setTimeout(() => {
@@ -890,8 +788,7 @@
       dragArea.addEventListener("touchstart", (e) => {
         if (!e.touches.length) return;
         dragging = true; moved = false;
-        startY = e.touches[0].clientY;
-        currentY = startY;
+        startY = e.touches[0].clientY; currentY = startY;
         sheet.classList.add("dragging");
       }, { passive: true });
 
@@ -912,13 +809,9 @@
         sheet.classList.remove("dragging");
         sheet.style.transform = "";
         const delta = currentY - startY;
-        if (!moved) {
-          sheet.classList.toggle("collapsed");
-        } else if (delta < -35) {
-          sheet.classList.remove("collapsed");
-        } else if (delta > 35) {
-          sheet.classList.add("collapsed");
-        }
+        if (!moved) sheet.classList.toggle("collapsed");
+        else if (delta < -35) sheet.classList.remove("collapsed");
+        else if (delta > 35) sheet.classList.add("collapsed");
       });
     })();
 
@@ -982,23 +875,20 @@
         document.getElementById("exploreLocality").textContent = name;
         document.getElementById("exploreSub").textContent = addr || "Drag up for quick actions";
         userLoc.name = name;
-      } catch {
-        document.getElementById("exploreLocality").textContent = DEFAULT_LOC.name;
-      }
+      } catch {}
     }
 
     function locateMe(fly = false) {
       if (!navigator.geolocation) {
         setUserPin(userLoc.lat, userLoc.lng);
-        updateExploreLocality(userLoc.lat, userLoc.lng);
+        setTimeout(() => updateExploreLocality(userLoc.lat, userLoc.lng), 300);
         return;
       }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: "Your Location" };
           setUserPin(userLoc.lat, userLoc.lng, pos.coords.heading || 0);
-          if (fly) map.setView([userLoc.lat, userLoc.lng], 16);
-          else map.setView([userLoc.lat, userLoc.lng], 14);
+          map.setView([userLoc.lat, userLoc.lng], fly ? 16 : 14);
           updateExploreLocality(userLoc.lat, userLoc.lng);
         },
         () => {
@@ -1009,7 +899,7 @@
         { enableHighAccuracy: true, timeout: 7000 }
       );
     }
-    locateMe(false);
+    setTimeout(() => locateMe(false), 250);
 
     // Top-Right Layers & Compass Buttons
     document.getElementById("layerBtn").addEventListener("click", () => {
