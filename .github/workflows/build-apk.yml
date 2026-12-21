@@ -41,6 +41,16 @@ jobs:
                 "kartikmanchan21.github.io",
                 "gameoid.github.io"
               ]
+            },
+            "plugins": {
+              "SplashScreen": {
+                "launchShowDuration": 1200,
+                "launchAutoHide": true,
+                "backgroundColor": "#0b0f19",
+                "androidSplashResourceName": "splash",
+                "androidScaleType": "CENTER_CROP",
+                "showSpinner": false
+              }
             }
           }
           EOF
@@ -48,6 +58,7 @@ jobs:
       - name: Install Capacitor, Generate App Icon & Splash Screen
         run: |
           npm install
+          npm install @capacitor/splash-screen@^6.0.2
           npx cap add android
           mkdir -p assets
           if [ -f media/photos/logo.png ]; then
@@ -138,7 +149,7 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.util.Rational;
-          import android.view.View;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.widget.Toast;
           import androidx.activity.OnBackPressedCallback;
@@ -151,9 +162,14 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
                   if (getBridge() != null && getBridge().getWebView() != null) {
-                      getBridge().getWebView().setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                      WebSettings ws = getBridge().getWebView().getSettings();
+                      ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+                      ws.setDomStorageEnabled(true);
+                      ws.setDatabaseEnabled(true);
                   }
+
                   getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                       @Override
                       public void handleOnBackPressed() {
